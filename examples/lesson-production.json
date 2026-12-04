@@ -1,0 +1,168 @@
+{
+  "schemaVersion": 1,
+  "name": "lesson-production",
+  "objective": "Prepare one executive lesson using only teacher-approved reference material, with approvals before production and export.",
+  "targets": [
+    "claude",
+    "codex"
+  ],
+  "autonomy": {
+    "mode": "autonomous",
+    "maxRepairAttempts": 3
+  },
+  "rules": [
+    {
+      "id": "approved-sources",
+      "text": "Use only approved teaching references. Report material evidence gaps.",
+      "source": "Synthetic example brief",
+      "policy": "deny"
+    },
+    {
+      "id": "approve-plan",
+      "text": "The teacher approves the plan before drafting.",
+      "source": "Synthetic example brief",
+      "policy": "ask"
+    },
+    {
+      "id": "approve-script",
+      "text": "The teacher approves each half of the script.",
+      "source": "Synthetic example brief",
+      "policy": "ask"
+    },
+    {
+      "id": "authorize-export",
+      "text": "Explicit authorization is required to export the presentation. Script approval is not export authorization.",
+      "source": "Synthetic example brief",
+      "policy": "ask"
+    }
+  ],
+  "workflow": [
+    {
+      "id": "discover",
+      "description": "Inspect the requested topic and authorized materials; resolve material ambiguities.",
+      "acceptance": "Topic and sources are established; critical gaps are resolved.",
+      "approval": false,
+      "ruleIds": [
+        "approved-sources"
+      ],
+      "checks": []
+    },
+    {
+      "id": "plan",
+      "description": "Prepare lesson plan in lesson/plan.md.",
+      "acceptance": "Plan specifies objectives, content, activities and sources.",
+      "approval": true,
+      "ruleIds": [
+        "approved-sources",
+        "approve-plan"
+      ],
+      "checks": [
+        {
+          "type": "file-exists",
+          "path": "lesson/plan.md"
+        }
+      ],
+      "agentIds": [
+        "independent-reviewer"
+      ]
+    },
+    {
+      "id": "first-half",
+      "description": "Prepare and independently review the first half in lesson/first-half.md.",
+      "acceptance": "The script matches the approved plan and every material claim is supported.",
+      "approval": true,
+      "ruleIds": [
+        "approved-sources",
+        "approve-script"
+      ],
+      "checks": [
+        {
+          "type": "file-exists",
+          "path": "lesson/first-half.md"
+        }
+      ],
+      "agentIds": [
+        "independent-reviewer"
+      ]
+    },
+    {
+      "id": "second-half",
+      "description": "Prepare and review the second half in lesson/second-half.md.",
+      "acceptance": "The script completes the approved learning objectives without unsupported claims.",
+      "approval": true,
+      "ruleIds": [
+        "approved-sources",
+        "approve-script"
+      ],
+      "checks": [
+        {
+          "type": "file-exists",
+          "path": "lesson/second-half.md"
+        }
+      ],
+      "agentIds": [
+        "independent-reviewer"
+      ]
+    },
+    {
+      "id": "export-authorization",
+      "description": "Request explicit authorization for presentation export; verify the template and tool availability.",
+      "acceptance": "The teacher explicitly authorizes export and dependencies are available.",
+      "approval": true,
+      "ruleIds": [
+        "authorize-export"
+      ],
+      "checks": [
+        {
+          "type": "file-exists",
+          "path": "lesson/first-half.md"
+        },
+        {
+          "type": "file-exists",
+          "path": "lesson/second-half.md"
+        }
+      ],
+      "agentIds": [
+        "independent-reviewer"
+      ]
+    },
+    {
+      "id": "export",
+      "description": "Use an authorized presentation tool if installed; otherwise report a blocker. Do not invent an exporter.",
+      "acceptance": "The exported file is visually reviewed and compared to the approved script.",
+      "approval": false,
+      "ruleIds": [
+        "authorize-export"
+      ],
+      "checks": [
+        {
+          "type": "file-exists",
+          "path": "lesson/output.pptx"
+        }
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "id": "lesson-review",
+      "description": "Review a lesson script for educational coherence and source fidelity.",
+      "instructions": "Compare the script to the approved plan and provided references. Review the quality of learning activities. Report unresolved issues and never fabricate evidence."
+    }
+  ],
+  "assumptions": [
+    "The user supplies the approved references and presentation tool. The example contains no real course materials."
+  ],
+  "openQuestions": [],
+  "security": {
+    "hooks": true,
+    "protectedPaths": []
+  },
+  "agents": [
+    {
+      "id": "independent-reviewer",
+      "description": "Review deliverables against the supplied evidence and acceptance criteria.",
+      "role": "read-only",
+      "instructions": "Inspect the requested deliverable and the relevant source evidence. Return specific findings, severity, and exact references. Do not edit files or approve gates."
+    }
+  ]
+}

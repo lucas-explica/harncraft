@@ -1,0 +1,36 @@
+{
+  "name": "harncraft",
+  "version": "0.3.0",
+  "description": "Build reliable, portable AI harnesses from human intent.",
+  "type": "module",
+  "bin": {
+    "harncraft": "bin/harncraft.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check bin/harncraft.mjs && node --check benchmarks/run.mjs",
+    "benchmark": "node benchmarks/run.mjs"
+  },
+  "license": "Apache-2.0",
+  "files": [
+    "bin",
+    "BOOTSTRAP.md",
+    "docs",
+    "examples",
+    "README.md",
+    "README.pt-BR.md",
+    "README.es.md",
+    "LICENSE",
+    "benchmarks"
+  ],
+  "keywords": [
+    "harness-engineering",
+    "agent-skills",
+    "codex",
+    "claude-code",
+    "ai-agents"
+  ]
+}

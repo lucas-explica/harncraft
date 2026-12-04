@@ -1,0 +1,11 @@
+node_modules/
+coverage/
+.env
+.env.*
+.harncraft/state.json
+.harncraft/history/
+*.tmp
+
+.harncraft/feedback.jsonl
+.harncraft/evolution/
+benchmark-results/

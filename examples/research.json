@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "name": "evidence-research",
+  "objective": "Produce a concise, evidence-backed research report from supplied sources.",
+  "targets": [
+    "claude",
+    "codex"
+  ],
+  "autonomy": {
+    "mode": "autonomous",
+    "maxRepairAttempts": 3
+  },
+  "rules": [
+    {
+      "id": "sources-only",
+      "text": "Use only supplied sources; identify missing evidence instead of inventing facts.",
+      "source": "Example user brief",
+      "policy": "deny"
+    },
+    {
+      "id": "review-report",
+      "text": "Obtain explicit approval before treating the report as final.",
+      "source": "Example user brief",
+      "policy": "ask"
+    }
+  ],
+  "workflow": [
+    {
+      "id": "discover",
+      "description": "Inspect supplied sources and identify material gaps.",
+      "acceptance": "Scope, evidence and unresolved gaps are documented.",
+      "approval": false,
+      "ruleIds": [
+        "sources-only"
+      ],
+      "checks": []
+    },
+    {
+      "id": "report",
+      "description": "Write and review the report in report.md.",
+      "acceptance": "Every material claim is grounded in a source; limitations are disclosed.",
+      "approval": true,
+      "ruleIds": [
+        "sources-only",
+        "review-report"
+      ],
+      "checks": [
+        {
+          "type": "file-exists",
+          "path": "report.md"
+        }
+      ],
+      "agentIds": [
+        "independent-reviewer"
+      ]
+    },
+    {
+      "id": "deliver",
+      "description": "Report completion and limitations without changing the approved report.",
+      "acceptance": "User receives an accurate summary and the approved artifact reference.",
+      "approval": false,
+      "ruleIds": [
+        "review-report"
+      ],
+      "checks": [
+        {
+          "type": "file-exists",
+          "path": "report.md"
+        }
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "id": "evidence-review",
+      "description": "Review a research report for unsupported claims and missing citations.",
+      "instructions": "Compare each material claim with the supplied source. Report contradictions and uncertainty. Never manufacture citations."
+    }
+  ],
+  "assumptions": [
+    "No web research unless the user authorizes it."
+  ],
+  "openQuestions": [],
+  "security": {
+    "hooks": true,
+    "protectedPaths": []
+  },
+  "agents": [
+    {
+      "id": "independent-reviewer",
+      "description": "Review deliverables against the supplied evidence and acceptance criteria.",
+      "role": "read-only",
+      "instructions": "Inspect the requested deliverable and the relevant source evidence. Return specific findings, severity, and exact references. Do not edit files or approve gates."
+    }
+  ]
+}
